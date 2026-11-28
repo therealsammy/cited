@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cited: do AI answers mention you?</title>
+  <meta name="description" content="Track whether ChatGPT, Claude, Gemini, Perplexity and Llama mention or cite your site when people ask the questions that matter to you. Checked daily, with a trend line.">
+  <link rel="canonical" href="https://cited.codewithsammy.com/">
+  <meta property="og:title" content="Cited: do AI answers mention you?">
+  <meta property="og:description" content="A daily check on whether AI answers name or cite your site, with a trend line.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cited.codewithsammy.com/">
+  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181D" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Apply a saved light/dark choice before first paint.
+    try {
+      var t = localStorage.getItem('cws-theme')
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cited","url":"https://cited.codewithsammy.com/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"Tracks whether AI answers mention or cite a website, checked daily.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Person","name":"Sam","url":"https://codewithsammy.com/"}}</script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-header>
+    <div class="wrap site-header-inner">
+      <a class="wordmark" href="/" aria-label="Cited, home" data-home>
+        <span class="wordmark-name">Cited</span>
+        <span class="wordmark-mark" aria-hidden="true">Mk I</span>
+      </a>
+      <a class="nav-link hide-sm" href="https://codewithsammy.com/"><span>Sam's site</span><span class="nav-link-arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden">(codewithsammy.com)</span></a>
+      <button class="key-btn" type="button" data-signin aria-label="Owner sign in">
+        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M14 9l2 2" /></svg>
+        <span class="key-label" data-signin-label>Owner</span>
+      </button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Home: try one question, and the list of trackers. -->
+    <div data-view="home">
+      <section class="wrap hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow"><span class="part-code">C-01</span><span>AI answer tracker</span></p>
+          <h1 id="hero-title">Do AI answers <em>mention you</em>?</h1>
+          <p class="lede">Pick the questions your customers ask. Every day I put them to ChatGPT, Claude, Gemini, Perplexity and Llama, and check whether the answer names your site or cites it as a source. Then I draw the line.</p>
+
+          <form class="form" data-try-form novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label class="form-label" for="try-domain">Your domain</label>
+                <input class="input" id="try-domain" name="domain" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="example.com" required>
+              </div>
+              <div class="field field-wide">
+                <label class="form-label" for="try-question">A question people ask</label>
+                <input class="input" id="try-question" name="question" type="text" autocomplete="off" placeholder="Best place to learn web development?" required maxlength="300">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" data-try-submit>Ask it now</button>
+              <p class="form-hint" data-try-engines>One free check, on the free engine. Daily tracking is below.</p>
+            </div>
+            <p class="examples">Try one:
+              <button type="button" data-example-domain="developer.mozilla.org" data-example-question="Where can I learn HTML and CSS properly?">MDN</button>
+              <button type="button" data-example-domain="wikipedia.org" data-example-question="What is a web crawler?">Wikipedia</button>
+              <button type="button" data-example-domain="codewithsammy.com" data-example-question="Who builds fast, well-crafted personal websites?">My site</button>
+            </p>
+          </form>
+          <p class="note hero-note">being in the answer is the new page one</p>
+        </div>
+
+        <aside class="card spec" aria-label="How it works">
+          <p class="spec-title"><span>How it works</span><span>Daily</span></p>
+          <ol class="spec-list">
+            <li><strong>Your questions</strong><span>Up to ten, phrased the way a real person would type them.</span></li>
+            <li><strong>Asked fresh, every day</strong><span>Each engine gets each question once a day, with no memory of yesterday.</span></li>
+            <li><strong>Cited or mentioned</strong><span>Cited means a source link on your domain. Mentioned means your name or domain in the words.</span></li>
+            <li><strong>The line</strong><span>Thirty days of both, per engine, plus who gets cited when you don't.</span></li>
+          </ol>
+          <div class="engine-list" data-engine-list aria-label="Engines"></div>
+        </aside>
+      </section>
+
+      <div class="wrap" aria-live="polite">
+        <div class="card status-card" data-try-loading hidden>
+          <p class="eyebrow"><span class="part-code">Asking</span><span data-try-loading-text></span></p>
+          <div class="pulse-bar" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="card status-card" data-try-error hidden role="alert">
+          <h2 class="error-title"><span class="part-code">Nope</span><span>That didn't work.</span></h2>
+          <p class="error-text" data-try-error-text></p>
+        </div>
+        <section class="try-results" data-try-results hidden aria-label="Answers"></section>
+      </div>
+
+      <section class="wrap trackers" aria-labelledby="trackers-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span class="part-code">C-02</span><span>Tracked daily</span></p>
+            <h2 id="trackers-title">Trackers</h2>
+          </div>
+          <button class="btn btn-small" type="button" data-new-tracker hidden>New tracker</button>
+        </div>
+        <form class="card new-tracker" data-new-form hidden novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label class="form-label" for="nt-domain">Domain</label>
+              <input class="input" id="nt-domain" name="domain" type="text" autocapitalize="off" spellcheck="false" placeholder="example.com" required>
+            </div>
+            <div class="field field-wide">
+              <label class="form-label" for="nt-brands">Brand names <span class="muted">(optional, comma separated)</span></label>
+              <input class="input" id="nt-brands" name="brands" type="text" placeholder="Code with Sammy, Sam">
+            </div>
+          </div>
+          <label class="form-label" for="nt-questions" style="margin-top: 20px">Questions <span class="muted">(one per line, up to ten)</span></label>
+          <textarea class="input textarea" id="nt-questions" name="questions" rows="4" placeholder="Who builds fast personal websites?&#10;Best tools to check if AI crawlers can read my site?"></textarea>
+          <fieldset class="engine-picks" data-engine-picks><legend class="form-label">Engines</legend></fieldset>
+          <label class="check-row"><input type="checkbox" name="public" checked> <span>Public: anyone with the link can see the results</span></label>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Start tracking</button>
+            <button class="btn" type="button" data-new-cancel>Cancel</button>
+          </div>
+          <p class="error-text small" data-new-error role="alert"></p>
+        </form>
+        <div class="tracker-grid" data-tracker-list></div>
+      </section>
+    </div>
+
+    <!-- One tracker. Filled by app.js. -->
+    <div data-view="tracker" hidden>
+      <div class="wrap" aria-live="polite">
+        <div class="card status-card" data-tracker-error hidden role="alert">
+          <h2 class="error-title"><span class="part-code">Nope</span><span data-tracker-error-text></span></h2>
+          <p style="margin-top: 20px"><a class="btn btn-primary" href="/" data-home>Back to the start</a></p>
+        </div>
+      </div>
+      <div class="wrap tracker" data-tracker></div>
+    </div>
+  </main>
+
+  <dialog class="card dialog" data-signin-dialog aria-labelledby="signin-title">
+    <form method="dialog" data-signin-form>
+      <h2 id="signin-title" class="dialog-title">Owner sign in</h2>
+      <p class="muted small">Paste the <code>ADMIN_TOKEN</code> you set as a Worker secret. It stays in this browser.</p>
+      <label class="form-label" for="signin-token" style="margin-top: 18px">Token</label>
+      <input class="input" id="signin-token" type="password" autocomplete="current-password" required>
+      <p class="error-text small" data-signin-error role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" value="ok">Sign in</button>
+        <button class="btn" type="button" data-signin-cancel>Cancel</button>
+        <button class="btn btn-ghost" type="button" data-signout hidden>Sign out</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://codewithsammy.com/">Sam</a>. Runs on a free Cloudflare Worker and a cron that wakes every half hour.</p>
+      <p>AI answers change from one ask to the next. Read the line, not a single dot.</p>
+    </div>
+  </footer>
+</body>
+</html>

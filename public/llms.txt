@@ -1,0 +1,6 @@
+# Cited
+
+> Cited tracks whether AI answers (ChatGPT, Claude, Gemini, Perplexity, Llama) mention or cite a website for a set of questions, checked once a day, with a 30-day trend line. Built by Sam (https://codewithsammy.com/).
+
+- [Cited](https://cited.codewithsammy.com/): the tracker, plus a free one-question check.
+- Cited means a source link on the domain. Mentioned means the brand or domain appears in the answer text.

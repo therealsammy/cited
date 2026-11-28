@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cited",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // The page, styles, script and fonts are static assets (free, no Worker run).
+  // Only /api/* and /t/* wake the Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // One trigger, every 30 minutes. Each run asks a small batch of today's
+  // questions, so a day's work spreads out under the free plan's 50 subrequests
+  // per invocation. See DECISIONS.md D-4.
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cited",
+      // Replace with the id `wrangler d1 create cited` prints. See DEPLOY.md.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Workers AI: the free engine (10,000 Neurons a day on the free plan).
+  "ai": { "binding": "AI", "remote": true },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "7302",
+      "simple": { "limit": 4, "period": 60 }
+    }
+  ],
+  "vars": {
+    // Engines anyone can use from the "Try one question" box. Keep these free.
+    "PUBLIC_ENGINES": "workers-ai",
+    "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "CLAUDE_MODEL": "claude-opus-5-5",
+    "OPENAI_MODEL": "gpt-6.2-astra",
+    "GEMINI_MODEL": "gemini-3.8-flash",
+    "PERPLEXITY_EFFORT": "fast"
+  }
+  // Secrets (wrangler secret put): ADMIN_TOKEN, and any of ANTHROPIC_API_KEY,
+  // OPENAI_API_KEY, GEMINI_API_KEY, PERPLEXITY_API_KEY. An engine without its key stays off.
+  // Custom domain: uncomment after the codewithsammy.com zone is on this account.
+  // "routes": [{ "pattern": "cited.codewithsammy.com", "custom_domain": true }]
+}

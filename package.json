@@ -1,0 +1,39 @@
+{
+  "name": "cited",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Do AI answers mention you? A daily check with a trend line.",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply cited --remote",
+    "db:migrate:local": "wrangler d1 migrations apply cited --local",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint:copy && pnpm test",
+    "lint:copy": "node scripts/copy-lint.mjs",
+    "fonts": "node scripts/copy-fonts.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.0",
+    "@fontsource/architects-daughter": "5.3.0",
+    "@fontsource/barlow": "5.3.0",
+    "@fontsource/barlow-condensed": "5.3.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.169.0"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

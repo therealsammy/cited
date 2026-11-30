@@ -1,7 +1,8 @@
 import { handleApi, json } from './api'
 import { runBatch } from './runner'
+import { withSso } from './sso'
 
-export default {
+export const app = {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return handleApi(request, env)
@@ -17,3 +18,6 @@ export default {
     )
   },
 } satisfies ExportedHandler<Env>
+
+/** Every request needs a Lattice sign-in, except the paths listed here (see src/sso.ts). */
+export default withSso({ tool: 'cited', publicPaths: ['/robots.txt', '/favicon.svg', '/fonts/'] }, app)

@@ -6,6 +6,7 @@ import { EngineError } from './engines/types'
 import { judge } from './match'
 import { allow } from './ratelimit'
 import { runBatch } from './runner'
+import { ssoUser } from './sso'
 
 const SECURITY_HEADERS: Record<string, string> = {
   'x-content-type-options': 'nosniff',
@@ -136,7 +137,7 @@ async function handleTry(request: Request, env: Env): Promise<Response> {
   const engines = publicEngineIds(env)
   if (!engines.length) return json({ error: 'The free engine is switched off right now. Try again later.' }, 503)
 
-  const visitor = request.headers.get('cf-connecting-ip') ?? 'local'
+  const visitor = ssoUser(request) ?? request.headers.get('cf-connecting-ip') ?? 'local'
   if (!(await allow(env.RATE_LIMITER, `try:${visitor}`))) {
     return json({ error: "That's a lot of questions in a minute. Give it a few seconds." }, 429, { 'retry-after': '30' })
   }

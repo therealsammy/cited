@@ -61,3 +61,9 @@ Judgement calls made during the overnight build on 2026-11-27, newest last. Each
 ### D-11: Screenshots use made-up data
 - **Decision:** `pnpm screenshots` serves `public/` and mocks `/api/*` from `scripts/fixtures.mjs`. The numbers in the screenshots are invented, not real results.
 - **Why:** no engine keys or Cloudflare account in the build sandbox.
+
+### D-12: Sign-in through Lattice
+- **Decision:** every request needs a Lattice sign-in (`withSso` from `src/sso.ts`), except `/robots.txt`, `/favicon.svg` and `/fonts/`. Assets run through the Worker first so the HTML is gated too. Rate limits key on the signed-in person.
+- **Why:** Sam asked for one login across all tools, limited to people he adds. Lattice decides who may use which tool. Details and alternatives are in Lattice's DECISIONS.md, D-36 to D-42.
+- **How to reverse:** export `app` as the default again in `src/index.ts` and set `run_worker_first` back in `wrangler.jsonc`.
+

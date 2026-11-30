@@ -48,6 +48,16 @@ One Cloudflare Worker on the free plan, with D1, Workers AI and one cron trigger
 | POST | `/api/trackers/:slug/run` | owner: ask the next batch now |
 | POST, DELETE | `/api/trackers/:slug/questions[/:id]` | owner |
 
+## Sign-in
+
+Cited is only open to people Sam adds in Lattice. Signing in to Lattice or any codewithsammy.com tool signs you in here too, and "Sign out" in the header signs you out of all of them.
+
+- **How:** `src/sso.ts` wraps the Worker (`withSso` in `src/index.ts`, tool id `cited`). With no valid `cws_session` cookie, pages redirect to Lattice's `/sso/start` and API calls get a 401. People without Cited ticked in Lattice see a "not for this tool" page. Cited's own `ADMIN_TOKEN` still guards the owner actions on top of the sign-in.
+- **Config:** `SSO_LOGIN_URL` and `SSO_PUBLIC_KEY` in `wrangler.jsonc`. The public key is not a secret; Lattice's `npm run sso:sync -- --key .sso/public.jwk.json <this repo>` fills it in. Until it is set, the deployed Worker answers 503.
+- **Local dev:** on localhost with no key, it runs as `dev@localhost`.
+- **Rate limits:** counted per signed-in person (or service), not per IP.
+- **Do not edit `src/sso.ts` here:** it is a copy of `sso-client/sso.ts` in therealsammy/lattice. Change it there and sync.
+
 ## Commands
 
 ```

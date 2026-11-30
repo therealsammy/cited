@@ -11,7 +11,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": true
   },
   // One trigger, every 30 minutes. Each run asks a small batch of today's
   // questions, so a day's work spreads out under the free plan's 50 subrequests
@@ -36,6 +36,8 @@
     }
   ],
   "vars": {
+    "SSO_LOGIN_URL": "https://lattice.codewithsammy.com/sso/start",
+    "SSO_PUBLIC_KEY": "",
     // Engines anyone can use from the "Try one question" box. Keep these free.
     "PUBLIC_ENGINES": "workers-ai",
     "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",

@@ -10,7 +10,7 @@ const call = (path: string, init: RequestInit & { owner?: boolean } = {}) => {
   const headers = new Headers(init.headers)
   if (init.owner) headers.set('authorization', `Bearer ${TOKEN}`)
   if (init.body) headers.set('content-type', 'application/json')
-  return worker.fetch(new Request(`https://cited.test${path}`, { ...init, headers }))
+  return worker.fetch(new Request(`http://localhost${path}`, { ...init, headers }))
 }
 const post = (path: string, data: unknown, owner = true) => call(path, { method: 'POST', body: JSON.stringify(data), owner })
 

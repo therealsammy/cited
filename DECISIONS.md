@@ -67,3 +67,5 @@ Judgement calls made during the overnight build on 2026-11-27, newest last. Each
 - **Why:** Sam asked for one login across all tools, limited to people he adds. Lattice decides who may use which tool. Details and alternatives are in Lattice's DECISIONS.md, D-36 to D-42.
 - **How to reverse:** export `app` as the default again in `src/index.ts` and set `run_worker_first` back in `wrangler.jsonc`.
 
+
+- **Report downloads (PDF and CSV), 2026-11-30:** drawn in the browser by the shared report kit (`public/report-kit.js`, jsPDF inside, loaded only on the first click) with Barlow TTFs from `public/fonts/`. It works the same under `wrangler dev` and in production, costs no Worker CPU and no Browser Rendering minutes, and matches the PDF style of every other tool. The kit lives in therealsammy/survey `report-kit/`; change it there and copy it in with `pnpm report-kit:sync ../<this repo>`. Do not edit the copy here.

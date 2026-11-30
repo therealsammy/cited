@@ -279,6 +279,7 @@ textarea, select { font: inherit; color: inherit; }
 .sources .is-you::before { color: var(--bp-ok); }
 .you-tag { margin-left: 8px; font-family: var(--font-display); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bp-ok); }
 .empty-note { color: var(--bp-soft); font-size: 0.9375rem; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .cta-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 0 0; border-top: 1px dashed rgb(var(--bp-ink-rgb) / 0.35); }
 
 /* ---------- Tracker list ---------- */

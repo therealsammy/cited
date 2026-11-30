@@ -230,9 +230,14 @@ function renderTry(/** @type {any} */ data) {
     </article>`).join('') + `
     <div class="cta-strip">
       <p class="note" style="--tilt: -1deg">one answer is a coin toss. thirty is a trend.</p>
-      <a class="btn btn-small" href="#trackers-title">See the daily trackers</a>
+      <div class="cta-actions">
+        <button class="btn btn-small" type="button" data-try-pdf>Download PDF</button>
+        <button class="btn btn-small" type="button" data-try-csv>Download CSV</button>
+        <a class="btn btn-small" href="#trackers-title">See the daily trackers</a>
+      </div>
     </div>`
   tryResults.hidden = false
+  wireDownloads(tryResults, '[data-try-pdf]', '[data-try-csv]', () => tryDoc(data), (kit) => kit.findingsCsv(tryDoc(data)))
   tryResults.querySelector('h2')?.closest('article')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
@@ -331,11 +336,13 @@ function renderTracker() {
         ${t.brands.length ? `<span>Also counts: ${t.brands.map(esc).join(', ')}</span>` : ''}
         <span>Last reading: ${s.day ? fmtDay(s.day) : 'none yet'}</span>
       </p>
-      ${owner ? `<div class="tracker-actions">
-        <button class="btn btn-primary btn-small" type="button" data-run>Run today</button>
-        <button class="btn btn-small" type="button" data-toggle-public>${t.is_public ? 'Make private' : 'Make public'}</button>
-        <button class="btn btn-small btn-danger" type="button" data-delete>Delete</button>
-      </div>` : ''}
+      <div class="tracker-actions">
+        ${owner ? `<button class="btn btn-primary btn-small" type="button" data-run>Run today</button>` : ''}
+        <button class="btn btn-small" type="button" data-pdf>Download PDF</button>
+        <button class="btn btn-small" type="button" data-csv>Download CSV</button>
+        ${owner ? `<button class="btn btn-small" type="button" data-toggle-public>${t.is_public ? 'Make private' : 'Make public'}</button>
+        <button class="btn btn-small btn-danger" type="button" data-delete>Delete</button>` : ''}
+      </div>
     </header>
 
     <section class="stats" aria-label="Latest reading">
@@ -432,8 +439,120 @@ function renderTracker() {
     redrawChart()
   }))
 
+  const snapshot = current
+  wireDownloads($('[data-tracker]'), '[data-pdf]', '[data-csv]', () => trackerDoc(snapshot), (kit) => kit.toCsv(TREND_COLUMNS, trendRows(snapshot)), 'daily')
   if (owner) wireOwner(t)
   redrawChart()
+}
+
+/* ---------- Downloads: PDF and CSV through the shared report kit ---------- */
+const KIT = '/report-kit.js'
+/** @type {Promise<any> | null} */
+let kitLoad = null
+const loadKit = () => (kitLoad ??= import(KIT).catch((e) => { kitLoad = null; throw e }))
+const clip = (/** @type {string} */ text, max = 320) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text)
+
+/** One answer as a finding: cited is good, a mention is half way, silence is the problem. @param {any} r */
+function answerFinding(r, /** @type {string} */ item, /** @type {string} */ engine) {
+  if (!r) return { status: 'info', item, page: engine, value: 'Not asked yet', detail: '' }
+  if ((r.ok ?? r.status === 'ok') !== true) return { status: 'fail', item, page: engine, value: 'No answer', detail: r.error ?? 'The engine did not answer.' }
+  const value = r.cited ? `Cited${r.position ? ` #${r.position}` : ''}` : r.mentioned ? 'Mentioned' : 'Not named'
+  const sources = (r.sources ?? []).map((/** @type {any} */ x) => x.host).filter(Boolean)
+  return { status: r.cited ? 'pass' : r.mentioned ? 'warn' : 'fail', item, page: engine, value, detail: `${clip(r.excerpt ?? '')}${sources.length ? ` Sources: ${[...new Set(sources)].slice(0, 6).join(', ')}.` : ''}` }
+}
+
+/** @param {any} data */
+function tryDoc(data) {
+  const ok = data.results.filter((/** @type {any} */ r) => r.ok)
+  const cited = ok.filter((/** @type {any} */ r) => r.cited).length
+  const mentioned = ok.filter((/** @type {any} */ r) => r.mentioned).length
+  return {
+    tool: 'Cited',
+    code: 'C-06',
+    target: data.domain,
+    title: `Cited by ${cited} of ${ok.length} engine${ok.length === 1 ? '' : 's'}, mentioned by ${mentioned}.`,
+    lede: `One question, asked once: "${data.question}" One answer is a coin toss, so treat this as a snapshot.`,
+    createdAt: new Date(),
+    stats: [
+      { label: 'Engines asked', value: String(data.results.length) },
+      { label: 'Cited', value: String(cited), status: cited ? 'pass' : 'fail' },
+      { label: 'Mentioned', value: String(mentioned), status: mentioned ? 'pass' : 'warn' },
+      { label: 'No answer', value: String(data.results.length - ok.length), status: data.results.length - ok.length ? 'warn' : 'pass' },
+    ],
+    findingsTitle: 'What each engine said',
+    pageColumn: 'Engine',
+    findings: data.results.map((/** @type {any} */ r) => answerFinding(r, clip(data.question, 90), r.label)),
+  }
+}
+
+/** @param {any} c */
+function trackerDoc(c) {
+  const t = c.tracker
+  const s = c.summary
+  const label = (/** @type {string} */ id) => c.engines.find((/** @type {any} */ e) => e.id === id)?.label ?? id
+  const delta = (/** @type {number|null} */ now, /** @type {number|null} */ before) => (now == null || before == null ? '' : ` (${now >= before ? '+' : '−'}${Math.abs(Math.round((now - before) * 100))} pts)`)
+  return {
+    tool: 'Cited',
+    code: 'C-06',
+    target: t.domain,
+    title: s.day ? `Cited in ${pct(s.citedRate)}% of AI answers and mentioned in ${pct(s.mentionedRate)}% on ${fmtDay(s.day)}.` : 'No readings yet.',
+    lede: `${c.questions.length} question${c.questions.length === 1 ? '' : 's'} asked daily of ${t.engines.length} engine${t.engines.length === 1 ? '' : 's'}.${t.brands.length ? ` Also counts mentions of ${t.brands.join(', ')}.` : ''}${s.prevDay ? ` Changes are against ${fmtDay(s.prevDay)}.` : ''}`,
+    createdAt: new Date(),
+    stats: [
+      { label: 'Cited', value: s.citedRate == null ? '–' : `${pct(s.citedRate)}%${delta(s.citedRate, s.prevCitedRate)}` },
+      { label: 'Mentioned', value: s.mentionedRate == null ? '–' : `${pct(s.mentionedRate)}%${delta(s.mentionedRate, s.prevMentionedRate)}` },
+      { label: 'Answers read', value: String(s.answers) },
+      { label: 'Engines', value: String(t.engines.length) },
+    ],
+    findingsTitle: 'Latest answer per question',
+    pageColumn: 'Engine',
+    findings: c.questions.flatMap((/** @type {any} */ q) => t.engines.map((/** @type {string} */ id) => answerFinding(q.latest[id] && { ...q.latest[id], ok: q.latest[id].status === 'ok' }, clip(q.text, 90), label(id).split(' (')[0]))),
+    tables: [
+      { title: 'Share of answers, by day', columns: ['Day', 'Engine', 'Answers', 'Cited', 'Mentioned'], widths: [1, 2, 1, 1, 1], rows: trendRows(c).filter((r) => Number(r[2]) > 0).reverse().map((r) => [r[0], r[1], r[2], `${r[3]} (${pct(Number(r[5]))}%)`, `${r[4]} (${pct(Number(r[6]))}%)`]), pdfLimit: 60 },
+      { title: 'Who gets cited', intro: 'The sites these answers leaned on over the last 30 days, all engines.', columns: ['Site', 'Citations'], widths: [4, 1], rows: c.topHosts.map((/** @type {any} */ h) => [isYou(h.host, t.domain) ? { text: `${h.host} (you)`, status: 'pass' } : h.host, h.count]) },
+    ],
+  }
+}
+
+const TREND_COLUMNS = ['day', 'engine', 'answers', 'cited', 'mentioned', 'cited_rate', 'mentioned_rate']
+
+/** Every engine's daily counts, oldest first. @param {any} c @returns {(string|number)[][]} */
+function trendRows(c) {
+  const label = (/** @type {string} */ id) => c.engines.find((/** @type {any} */ e) => e.id === id)?.label ?? id
+  return c.trend.days.flatMap((/** @type {string} */ day, /** @type {number} */ i) =>
+    c.tracker.engines.flatMap((/** @type {string} */ id) => {
+      const d = c.trend.byEngine[id]?.[i]
+      return d && d.answers ? [[day, label(id), d.answers, d.cited, d.mentioned, (d.cited / d.answers).toFixed(3), (d.mentioned / d.answers).toFixed(3)]] : []
+    }),
+  )
+}
+
+/**
+ * @param {HTMLElement} root @param {string} pdfSel @param {string} csvSel
+ * @param {() => any} makeDoc @param {(kit: any) => string} makeCsv
+ */
+function wireDownloads(root, pdfSel, csvSel, makeDoc, makeCsv, csvSuffix = '') {
+  /** @param {HTMLButtonElement} btn @param {string} busy @param {(kit: any) => Promise<void> | void} work */
+  const handle = async (btn, busy, work) => {
+    const label = btn.textContent
+    btn.disabled = true
+    btn.textContent = busy
+    try {
+      await work(await loadKit())
+    } catch {
+      toast('The download did not work. Refresh the page and try again.')
+    } finally {
+      btn.disabled = false
+      btn.textContent = label
+    }
+  }
+  const pdfBtn = /** @type {HTMLButtonElement} */ (root.querySelector(pdfSel))
+  const csvBtn = /** @type {HTMLButtonElement} */ (root.querySelector(csvSel))
+  pdfBtn.addEventListener('click', () => handle(pdfBtn, 'Making PDF', (kit) => kit.downloadPdf(makeDoc())))
+  csvBtn.addEventListener('click', () => handle(csvBtn, 'Making CSV', (kit) => {
+    const doc = makeDoc()
+    kit.downloadCsv(`${kit.fileBase(doc.tool, doc.target, doc.createdAt)}${csvSuffix ? `-${csvSuffix}` : ''}`, makeCsv(kit))
+  }))
 }
 
 function wireOwner(/** @type {any} */ t) {
